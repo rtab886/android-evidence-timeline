@@ -36,6 +36,29 @@ NOTES_EN = """## Interpretation
 """
 
 
+def display_field(value: str) -> str:
+    """Encode untrusted text without letting it control display or field boundaries."""
+    if value.isprintable() and "|" not in value and "\\" not in value:
+        return value
+
+    result = []
+    for char in value:
+        if char == "\\":
+            # Distinguish literal escape notation in a dump from our own escapes.
+            result.append("\\\\")
+        elif char != "|" and char.isprintable():
+            result.append(char)
+        else:
+            code = ord(char)
+            if code <= 0xFF:
+                result.append(f"\\x{code:02x}")
+            elif code <= 0xFFFF:
+                result.append(f"\\u{code:04x}")
+            else:
+                result.append(f"\\U{code:08x}")
+    return "".join(result)
+
+
 def summary(data: Timeline, lang: str) -> str:
     def label(pt: str, en: str) -> str:
         return pt if lang == "pt" else en
@@ -64,9 +87,9 @@ def summary(data: Timeline, lang: str) -> str:
     if data.clocks:
         lines += ["## " + label("Referências de tempo", "Clock references"), ""]
         for name, content in data.clocks.items():
-            # Indent each input line so imported text stays literal in Markdown.
+            # Only LF separates collected lines. Other separators are input data.
             lines += [name, ""]
-            lines.extend("    " + line for line in content.splitlines())
+            lines.extend("    " + display_field(line) for line in content.split("\n"))
             lines.append("")
     return "\n".join(lines)
 
@@ -79,12 +102,14 @@ def write_report(data: Timeline, destination: Path, lang: str) -> Path:
          (out / "eventos.txt").open("x", encoding="utf-8") as text:
         writer = csv.writer(table)
         writer.writerow(FIELDS)
+        who = "usuário" if lang == "pt" else "user"
         for event in data.events:
-            writer.writerow((event.timestamp, event.package, event.user, event.kind,
-                             event.detail, event.source, event.line))
-            who = "usuário" if lang == "pt" else "user"
-            text.write(f"{event.timestamp} | {event.package} | {who} {event.user or '?'} | "
-                       f"{event.kind} | {event.detail} | {event.source}:{event.line}\n")
+            timestamp, package, user, kind, detail, source = map(display_field, (
+                event.timestamp, event.package, event.user, event.kind, event.detail, event.source,
+            ))
+            writer.writerow((timestamp, package, user, kind, detail, source, event.line))
+            text.write(f"{timestamp} | {package} | {who} {user or '?'} | "
+                       f"{kind} | {detail} | {source}:{event.line}\n")
     with (out / "fontes-sha256.txt").open("x", encoding="utf-8") as manifest:
         for name, digest in sorted(data.hashes.items()):
             manifest.write(f"{digest}  {name}\n")
