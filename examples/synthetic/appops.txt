@@ -1,0 +1,13 @@
+AppOps:
+  Uid u0a123:
+    Package org.example.notes:
+      READ_CONTACTS (allow):
+        Access: [fg-s] 2026-02-05 10:00:00.250
+  Uid u10a123:
+    Package org.example.notes:
+      RECORD_AUDIO (ignore):
+        Reject: [bg-s] 2026-02-06 16:02:03
+  Uid u0a124:
+    Package org.example.camera:
+      CAMERA (allow):
+        Access: [fg-s] 2026-02-07 12:34:56 duration=+2s

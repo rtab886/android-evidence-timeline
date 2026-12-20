@@ -1,0 +1,9 @@
+Packages:
+  Package [org.example.notes] (demo):
+    lastUpdateTime=2026-02-08 13:10:00
+    User 0:
+      firstInstallTime=2026-02-01 09:15:00
+    User 10:
+      firstInstallTime=2026-02-04 18:30:00
+  Package [org.example.camera] (demo):
+    firstInstallTime=2026-02-03 08:00:00
