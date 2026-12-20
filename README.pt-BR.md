@@ -53,6 +53,8 @@ O programa espera blocos de texto com recuos como os da [amostra](examples/synth
 
 Cada execução cria uma nova pasta e preserva os relatórios anteriores.
 
+Desde a versão 0.1.1, os relatórios exibem caracteres de controle como códigos visíveis. Por exemplo, `\x1b` representa o caractere ESC e `\x7c` representa uma barra vertical dentro de um campo. Uma barra invertida literal aparece duplicada, então `\\x1b` indica que a fonte já continha esse texto. Para conferir o valor original, consulte a linha indicada na coleta. Os hashes continuam sendo calculados sobre os bytes originais.
+
 | Arquivo | Conteúdo |
 |---|---|
 | `eventos.csv` | Eventos ordenados, em UTF-8, com cabeçalho |

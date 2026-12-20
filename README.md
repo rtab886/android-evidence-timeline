@@ -53,6 +53,8 @@ The parser expects indented text blocks like the [example](examples/synthetic). 
 
 Each run creates a separate directory. No prior report is reused.
 
+Starting with 0.1.1, reports show control characters as visible escapes. For example, `\x1b` represents ESC and `\x7c` represents a pipe inside a field. Literal backslashes are doubled, so `\\x1b` indicates that the source already contained that text. Check the referenced line for the original value. Hashes still cover the original bytes.
+
 | File | Contents |
 |---|---|
 | `eventos.csv` | Sorted events in UTF-8 with a header |
